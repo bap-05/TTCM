@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Dịch Vụ Công Dân</title>
+    
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS riêng cho việc ẩn/hiện các Tab chức năng */
+        .tab-content { display: none; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-id-card-clip"></i> &nbsp; CỔNG CÔNG DÂN
+        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="#" class="menu-link active" onclick="switchTab(event, 'infoTab')">
+                    <i class="fa-solid fa-user"></i> <span>Thông Tin Cá Nhân</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="menu-link" onclick="switchTab(event, 'tamVangTab')">
+                    <i class="fa-solid fa-person-walking-luggage"></i> <span>Đăng Ký Tạm Vắng</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="menu-link" onclick="switchTab(event, 'tamTruTab')">
+                    <i class="fa-solid fa-house-user"></i> <span>Đăng Ký Tạm Trú</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="menu-link" onclick="switchTab(event, 'thuongTruTab')">
+                    <i class="fa-solid fa-house-circle-check"></i> <span>Đăng Ký Thường Trú</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="user-panel">
+            <div class="user-avatar" style="background-color: #e67e22;">TC</div> <div style="font-size: 13px;">
+                <div style="font-weight: bold;">Trần Thị C</div>
+                <div style="color: #bbb;">Công Dân</div>
+            </div>
+            <a href="#" style="margin-left: auto; color: #e74c3c;" title="Đăng xuất">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="container-fluid">
+
+            <div id="infoTab" class="tab-content active">
+                <div class="page-header">
+                    <h2>Hồ Sơ Cá Nhân</h2>
+                    <button class="btn btn-submit" style="max-width: 150px;" id="btnEnableEdit" onclick="enableEditMode()">
+                        <i class="fa-solid fa-pen-to-square"></i> Chỉnh sửa
+                    </button>
+                </div>
+
+                <div id="requestStatus"></div>
+
+                <form id="personalInfoForm">
+                    <div class="grid-2-cols">
+                        <div class="form-group">
+                            <label>Họ và Tên</label>
+                            <input type="text" class="form-control readonly-input" id="info_hoTen" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Số CCCD / CMND</label>
+                            <input type="text" class="form-control readonly-input" id="info_cccd" readonly>
+                        </div>
+                    </div>
+
+                    <div class="grid-2-cols">
+                        <div class="form-group">
+                            <label>Ngày Sinh</label>
+                            <input type="date" class="form-control readonly-input" readonly id="info_ngaySinh">
+                        </div>
+                        <div class="form-group">
+                            <label>Giới Tính</label>
+                            <select class="form-control readonly-input" disabled id="info_gioiTinh">
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-2-cols">
+                        <div class="form-group">
+                            <label>Nghề Nghiệp</label>
+                            <input type="text" class="form-control readonly-input" readonly id="info_ngheNghiep">
+                        </div>
+                        <div class="form-group">
+                            <label>Số Điện Thoại</label>
+                            <input type="text" class="form-control readonly-input" readonly id="info_sdt">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Quê Quán / Nguyên Quán</label>
+                        <input type="text" class="form-control readonly-input" readonly id="info_queQuan">
+                    </div>
+                    
+                    <div class="form-actions" id="saveActions" style="display: none;">
+                        <button type="button" class="btn btn-cancel" onclick="cancelEditMode()">Hủy bỏ</button>
+                        <button type="submit" class="btn btn-submit">Lưu thay đổi</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="tamVangTab" class="tab-content">
+                <div class="page-header">
+                    <h2>Đăng Ký Tạm Vắng</h2>
+                    <p style="color: #666;">Khai báo khi vắng mặt tại nơi cư trú hợp pháp</p>
+                </div>
+
+                <form id="tamVangForm">
+                    <div class="section-title">1. Thời gian & Lý do</div>
+                    <div class="grid-2-cols">
+                        <div class="form-group">
+                            <label>Ngày Bắt Đầu <span>*</span></label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Ngày Kết Thúc (Dự kiến) <span>*</span></label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Lý Do Tạm Vắng <span>*</span></label>
+                        <input type="text" class="form-control" placeholder="VD: Đi làm ăn xa, Đi học..." required>
+                    </div>
+
+                    <div class="section-title">2. Địa Chỉ Nơi Đến (MaDiaChiDen)</div>
+                    <div class="grid-2-cols">
+                        <div class="form-group">
+                            <label>Tỉnh / Thành Phố</label>
+                            <select class="form-control"><option>TP. Hồ Chí Minh</option><option>Hà Nội</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quận / Huyện</label>
+                            <select class="form-control"><option>Quận 1</option><option>Quận Bình Thạnh</option></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Địa chỉ cụ thể (Số nhà, đường, phường/xã)</label>
+                        <input type="text" class="form-control" placeholder="Nhập địa chỉ chi tiết nơi bạn sẽ đến...">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-submit">Gửi Hồ Sơ Tạm Vắng</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="tamTruTab" class="tab-content">
+                <div class="page-header">
+                    <h2>Đăng Ký Tạm Trú</h2>
+                    <p style="color: #666;">Khai báo khi đến sinh sống tạm thời tại địa phương mới</p>
+                </div>
+
+                <form id="tamTruForm">
+                    <div class="section-title">1. Thông tin đăng ký</div>
+                    <div class="grid-2-cols">
+                        <div class="form-group">
+                            <label>Ngày Đến/Bắt Đầu <span>*</span></label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Thời Hạn Tạm Trú Đến Ngày <span>*</span></label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Lý Do Tạm Trú <span>*</span></label>
+                        <input type="text" class="form-control" placeholder="VD: Lao động, Học tập, Thăm thân..." required>
+                    </div>
+
+                    <div class="section-title">2. Địa Chỉ Tạm Trú (MaDiaChiTamTru)</div>
+                    <div class="grid-2-cols">
+                        <div class="form-group">
+                            <label>Chủ Hộ / Chủ Trọ (Nếu có)</label>
+                            <input type="text" class="form-control" placeholder="Tên chủ nhà trọ hoặc chủ hộ nơi ở nhờ">
+                        </div>
+                        <div class="form-group">
+                            <label>Thôn / Xóm / Tổ Dân Phố</label>
+                            <select class="form-control">
+                                <option>Thôn 1</option>
+                                <option>Thôn 2</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Địa chỉ cụ thể</label>
+                        <input type="text" class="form-control" placeholder="Số nhà, đường tại xã này...">
+                    </div>
+
+                    <div class="section-title">3. Địa Chỉ Thường Trú (Nơi ở gốc)</div>
+                    <div class="form-group">
+                        <label>Địa chỉ thường trú (Theo sổ hộ khẩu)</label>
+                        <input type="text" class="form-control" value="Xã A, Huyện B, Tỉnh C (Tự động lấy từ CSDL)" readonly style="background-color: #f0f0f0;">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-submit">Gửi Hồ Sơ Tạm Trú</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="thuongTruTab" class="tab-content">
+                <div class="page-header">
+                    <h2>Đăng Ký Thường Trú</h2>
+                    <p style="color: #666;">Đăng ký chuyển hộ khẩu thường trú về địa phương</p>
+                </div>
+
+                <form id="thuongTruForm">
+                    <div class="section-title">1. Thông tin đăng ký</div>
+                    <div class="grid-2-cols">
+                        <div class="form-group">
+                            <label>Ngày Chuyển Đến <span>*</span></label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Loại Đăng Ký <span>*</span></label>
+                            <select class="form-control" required>
+                                <option value="">-- Chọn loại --</option>
+                                <option value="chuyen_den">Chuyển đến từ nơi khác</option>
+                                <option value="dang_ky_moi">Đăng ký mới (sinh con)</option>
+                                <option value="tam_tru_chuyen_thuong_tru">Từ tạm trú chuyển thường trú</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Lý Do Chuyển Thường Trú <span>*</span></label>
+                        <input type="text" class="form-control" placeholder="VD: Mua nhà, Kết hôn, Về quê sinh sống..." required>
+                    </div>
+
+                    <div class="section-title">2. Địa Chỉ Thường Trú Mới (Tại xã này)</div>
+                    <div class="grid-2-cols">
+                        <div class="form-group">
+                            <label>Chủ Hộ Đăng Ký Vào <span>*</span></label>
+                            <input type="text" class="form-control" placeholder="Tên chủ hộ (nếu vào hộ có sẵn)" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Thôn / Xóm <span>*</span></label>
+                            <select class="form-control" required>
+                                <option value="">-- Chọn thôn --</option>
+                                <option>Thôn 1</option>
+                                <option>Thôn 2</option>
+                                <option>Thôn 3</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Địa chỉ cụ thể <span>*</span></label>
+                        <input type="text" class="form-control" placeholder="Số nhà, đường..." required>
+                    </div>
+
+                    <div class="section-title">3. Địa Chỉ Thường Trú Cũ (Nơi chuyển đi)</div>
+                    <div class="grid-2-cols">
+                        <div class="form-group">
+                            <label>Tỉnh / Thành Phố</label>
+                            <input type="text" class="form-control" placeholder="VD: TP. Đà Nẵng">
+                        </div>
+                        <div class="form-group">
+                            <label>Quận / Huyện</label>
+                            <input type="text" class="form-control" placeholder="VD: Huyện Hòa Vang">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Địa chỉ cũ đầy đủ</label>
+                        <input type="text" class="form-control" placeholder="Địa chỉ thường trú cũ theo sổ hộ khẩu">
+                    </div>
+
+                    <div class="section-title">4. Giấy tờ đính kèm</div>
+                    <div class="form-group">
+                        <label>Ghi chú về giấy tờ</label>
+                        <textarea class="form-control" rows="3" placeholder="VD: Đã chuẩn bị sổ hộ khẩu cũ, giấy xác nhận chuyển đi, giấy tờ nhà đất..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-submit">Gửi Hồ Sơ Thường Trú</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // 1. Hàm chuyển Tab
+        function switchTab(evt, tabId) {
+            // Ẩn tất cả tab
+            const tabs = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+            }
+            
+            // Bỏ active ở menu cũ
+            const menuLinks = document.getElementsByClassName("menu-link");
+            for (let i = 0; i < menuLinks.length; i++) {
+                menuLinks[i].classList.remove("active");
+            }
+
+            // Hiện tab mới và active menu mới
+            document.getElementById(tabId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // Hàm lấy/lưu dữ liệu localStorage
+        function getStorageData(key) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function setStorageData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        // 1. Load thông tin cá nhân từ localStorage
+        function loadPersonalInfo() {
+            const userCCCD = "034099001234"; // CCCD người dùng đang đăng nhập
+            const citizens = getStorageData('citizens');
+            
+            console.log("=== LOAD THÔNG TIN ===");
+            console.log("Tìm CCCD:", userCCCD);
+            console.log("Citizens trong localStorage:", citizens);
+            
+            const citizen = citizens.find(c => c.cccd === userCCCD);
+            
+            if(citizen) {
+                console.log("Tìm thấy citizen:", citizen);
+                
+                document.getElementById('info_hoTen').value = citizen.hoTen || '';
+                document.getElementById('info_cccd').value = citizen.cccd || '';
+                document.getElementById('info_ngaySinh').value = citizen.ngaySinh || '';
+                document.getElementById('info_gioiTinh').value = citizen.gioiTinh || 'Nam';
+                document.getElementById('info_ngheNghiep').value = citizen.ngheNghiep || '';
+                document.getElementById('info_sdt').value = citizen.sdt || '';
+                document.getElementById('info_queQuan').value = citizen.queQuan || '';
+                
+                console.log("Đã load thông tin vào form");
+            } else {
+                console.warn("KHÔNG TÌM THẤY citizen, dùng dữ liệu mặc định");
+                
+                // Dữ liệu mặc định nếu không tìm thấy
+                document.getElementById('info_hoTen').value = 'Nguyễn Văn A';
+                document.getElementById('info_cccd').value = '034099001234';
+                document.getElementById('info_ngaySinh').value = '1990-05-15';
+                document.getElementById('info_gioiTinh').value = 'Nam';
+                document.getElementById('info_ngheNghiep').value = 'Kỹ sư phần mềm';
+                document.getElementById('info_sdt').value = '0987654321';
+                document.getElementById('info_queQuan').value = 'Xã Hòa Tiến, Huyện Hòa Vang, TP. Đà Nẵng';
+            }
+        }
+
+        // 2. Hàm bật chế độ chỉnh sửa thông tin cá nhân
+        function enableEditMode() {
+            // Các ID của trường cần sửa
+            const fields = ['info_ngaySinh', 'info_gioiTinh', 'info_ngheNghiep', 'info_sdt', 'info_queQuan'];
+            
+            fields.forEach(id => {
+                const el = document.getElementById(id);
+                el.removeAttribute('readonly');
+                el.removeAttribute('disabled');
+                el.classList.remove('readonly-input'); // Bỏ màu xám
+                el.style.borderColor = "#3498db"; // Highlight màu xanh
+            });
+
+            // Ẩn nút "Chỉnh sửa", hiện nút "Lưu/Hủy"
+            document.getElementById('btnEnableEdit').style.display = 'none';
+            document.getElementById('saveActions').style.display = 'flex';
+        }
+
+        // 3. Hủy bỏ chỉnh sửa
+        function cancelEditMode() {
+            if(confirm("Hủy bỏ các thay đổi?")) {
+                location.reload(); // Cách đơn giản nhất để reset lại form
+            }
+        }
+
+        // 4. Kiểm tra trạng thái yêu cầu
+        function checkRequestStatus() {
+            const requests = getStorageData('editRequests');
+            const userCCCD = "034099001234"; // Giả sử đây là CCCD của người dùng đang đăng nhập
+            
+            // Tìm yêu cầu mới nhất của người dùng
+            const myRequests = requests.filter(r => r.cccd === userCCCD);
+            const latestRequest = myRequests.length > 0 ? myRequests[myRequests.length - 1] : null;
+            
+            const statusDiv = document.getElementById('requestStatus');
+            
+            if(latestRequest) {
+                if(latestRequest.status === 'Chờ duyệt') {
+                    statusDiv.innerHTML = `
+                        <div style="background: #fff3cd; border: 1px solid #ffc107; padding: 12px; border-radius: 8px; margin-bottom: 20px;">
+                            <i class="fa-solid fa-clock" style="color: #ffc107;"></i>
+                            <strong>Yêu cầu chỉnh sửa đang chờ duyệt</strong><br>
+                            <small>Ngày gửi: ${latestRequest.ngayGui} - Vui lòng chờ Trưởng Thôn xét duyệt</small>
+                        </div>
+                    `;
+                    document.getElementById('btnEnableEdit').disabled = true;
+                    document.getElementById('btnEnableEdit').style.opacity = '0.5';
+                } else if(latestRequest.status === 'Đã duyệt' && !latestRequest.daXem) {
+                    // Chỉ hiển thị thông báo và reload 1 lần duy nhất
+                    statusDiv.innerHTML = `
+                        <div style="background: #d1fae5; border: 1px solid #059669; padding: 12px; border-radius: 8px; margin-bottom: 20px;">
+                            <i class="fa-solid fa-check-circle" style="color: #059669;"></i>
+                            <strong>Yêu cầu đã được phê duyệt</strong><br>
+                            <small>Thông tin của bạn đã được cập nhật thành công. Đang tải lại...</small>
+                        </div>
+                    `;
+                    
+                    // Đánh dấu đã xem để không reload nữa
+                    latestRequest.daXem = true;
+                    setStorageData('editRequests', requests);
+                    
+                    // Reload 1 lần duy nhất
+                    setTimeout(() => location.reload(), 2000);
+                } else if(latestRequest.status === 'Từ chối' && !latestRequest.daXem) {
+                    statusDiv.innerHTML = `
+                        <div style="background: #fee2e2; border: 1px solid #dc2626; padding: 12px; border-radius: 8px; margin-bottom: 20px;">
+                            <i class="fa-solid fa-times-circle" style="color: #dc2626;"></i>
+                            <strong>Yêu cầu đã bị từ chối</strong><br>
+                            <small>Lý do: ${latestRequest.lyDoTuChoi || 'Không có lý do cụ thể'}</small>
+                            <button onclick="dismissNotification()" style="margin-left: 10px; padding: 4px 12px; background: #dc2626; color: white; border: none; border-radius: 4px; cursor: pointer;">Đã hiểu</button>
+                        </div>
+                    `;
+                }
+            } else {
+                statusDiv.innerHTML = '';
+            }
+        }
+        
+        // Hàm đóng thông báo
+        window.dismissNotification = function() {
+            const requests = getStorageData('editRequests');
+            const userCCCD = "034099001234";
+            const myRequests = requests.filter(r => r.cccd === userCCCD);
+            const latestRequest = myRequests.length > 0 ? myRequests[myRequests.length - 1] : null;
+            
+            if(latestRequest) {
+                latestRequest.daXem = true;
+                setStorageData('editRequests', requests);
+                document.getElementById('requestStatus').innerHTML = '';
+            }
+        }
+
+        // 5. Xử lý Submit
+        document.getElementById('personalInfoForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Lấy giá trị giới tính và đảm bảo có dấu
+            const gioiTinhSelect = document.getElementById('info_gioiTinh');
+            const gioiTinhValue = gioiTinhSelect.options[gioiTinhSelect.selectedIndex].text; // Lấy text hiển thị, không phải value
+            
+            // Lấy dữ liệu từ form
+            const requestData = {
+                id: "REQ" + Date.now(),
+                cccd: document.getElementById('info_cccd').value,
+                hoTen: document.getElementById('info_hoTen').value,
+                ngaySinh: document.getElementById('info_ngaySinh').value,
+                gioiTinh: gioiTinhValue, // Sử dụng text có dấu
+                ngheNghiep: document.getElementById('info_ngheNghiep').value,
+                sdt: document.getElementById('info_sdt').value,
+                queQuan: document.getElementById('info_queQuan').value,
+                ngayGui: new Date().toISOString().split('T')[0],
+                status: 'Chờ duyệt'
+            };
+            
+            // Lưu yêu cầu vào localStorage
+            let requests = getStorageData('editRequests');
+            requests.push(requestData);
+            setStorageData('editRequests', requests);
+            
+            alert("Đã gửi yêu cầu cập nhật thông tin thành công!\nVui lòng chờ Trưởng Thôn xét duyệt.");
+            location.reload();
+        });
+
+        // Kiểm tra trạng thái khi load trang
+        window.addEventListener('DOMContentLoaded', () => {
+            loadPersonalInfo();
+            checkRequestStatus();
+        });
+
+        document.getElementById('tamVangForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert("Đã gửi hồ sơ đăng ký Tạm Vắng. Vui lòng chờ công an xã duyệt!");
+            document.getElementById('tamVangForm').reset();
+        });
+
+        document.getElementById('tamTruForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert("Đã gửi hồ sơ đăng ký Tạm Trú. Vui lòng chờ công an xã duyệt!");
+            document.getElementById('tamTruForm').reset();
+        });
+
+        document.getElementById('thuongTruForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert("Đã gửi hồ sơ đăng ký Thường Trú. Vui lòng chờ công an xã xác nhận và duyệt!");
+            document.getElementById('thuongTruForm').reset();
+        });
+    </script>
+</body>
+</html>

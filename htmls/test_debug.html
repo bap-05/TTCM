@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Debug - Kiểm Tra Dữ Liệu</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug - Kiểm Tra Dữ Liệu LocalStorage</h1>
+    
+    <div class="section">
+        <h2>1. Kiểm Tra Dữ Liệu Citizens</h2>
+        <button onclick="checkCitizens()">Kiểm Tra Citizens</button>
+        <button onclick="initCitizens()">Khởi Tạo Citizens Mẫu</button>
+        <div id="citizensResult"></div>
+    </div>
+    
+    <div class="section">
+        <h2>2. Kiểm Tra Dữ Liệu Requests</h2>
+        <button onclick="checkRequests()">Kiểm Tra Requests</button>
+        <button onclick="clearRequests()">Xóa Tất Cả Requests</button>
+        <div id="requestsResult"></div>
+    </div>
+    
+    <div class="section">
+        <h2>3. Test Cập Nhật</h2>
+        <button onclick="testUpdate()">Test Cập Nhật Citizen</button>
+        <div id="updateResult"></div>
+    </div>
+    
+    <div class="section">
+        <h2>4. Reset Toàn Bộ</h2>
+        <button onclick="resetAll()" style="background: red; color: white;">Reset Tất Cả Dữ Liệu</button>
+    </div>
+
+    <script>
+        function getStorageData(key) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function setStorageData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        function checkCitizens() {
+            const citizens = getStorageData('citizens');
+            const result = document.getElementById('citizensResult');
+            
+            if(citizens.length === 0) {
+                result.innerHTML = '<p class="error">❌ Không có dữ liệu citizens!</p>';
+            } else {
+                const citizen034 = citizens.find(c => c.cccd === '034099001234');
+                
+                result.innerHTML = `
+                    <p class="success">✅ Có ${citizens.length} citizens</p>
+                    <p><strong>Citizen với CCCD 034099001234:</strong></p>
+                    <pre>${JSON.stringify(citizen034, null, 2)}</pre>
+                    <p><strong>Tất cả citizens:</strong></p>
+                    <pre>${JSON.stringify(citizens, null, 2)}</pre>
+                `;
+            }
+        }
+
+        function initCitizens() {
+            const citizens = [
+                {
+                    maNK: "NK003",
+                    hoTen: "Trần Thị C",
+                    ngaySinh: "1990-03-10",
+                    gioiTinh: "Nữ",
+                    cccd: "034099001234",
+                    queQuan: "Đà Nẵng",
+                    ngheNghiep: "Kinh doanh",
+                    sdt: "0987654321",
+                    maHo: "HG002",
+                    quanHe: "Chủ hộ",
+                    tinhTrang: "Thường trú"
+                }
+            ];
+            
+            setStorageData('citizens', citizens);
+            alert('Đã khởi tạo dữ liệu citizens mẫu!');
+            checkCitizens();
+        }
+
+        function checkRequests() {
+            const requests = getStorageData('editRequests');
+            const result = document.getElementById('requestsResult');
+            
+            if(requests.length === 0) {
+                result.innerHTML = '<p class="error">❌ Không có yêu cầu nào!</p>';
+            } else {
+                result.innerHTML = `
+                    <p class="success">✅ Có ${requests.length} yêu cầu</p>
+                    <pre>${JSON.stringify(requests, null, 2)}</pre>
+                `;
+            }
+        }
+
+        function clearRequests() {
+            if(confirm('Xóa tất cả requests?')) {
+                setStorageData('editRequests', []);
+                alert('Đã xóa!');
+                checkRequests();
+            }
+        }
+
+        function testUpdate() {
+            const citizens = getStorageData('citizens');
+            const citizen = citizens.find(c => c.cccd === '034099001234');
+            
+            if(!citizen) {
+                document.getElementById('updateResult').innerHTML = '<p class="error">❌ Không tìm thấy citizen!</p>';
+                return;
+            }
+            
+            // Test cập nhật
+            citizen.ngheNghiep = "TEST - Đã cập nhật";
+            citizen.sdt = "0999999999";
+            
+            setStorageData('citizens', citizens);
+            
+            // Verify
+            const verify = getStorageData('citizens');
+            const verifyC = verify.find(c => c.cccd === '034099001234');
+            
+            document.getElementById('updateResult').innerHTML = `
+                <p class="success">✅ Đã cập nhật!</p>
+                <pre>${JSON.stringify(verifyC, null, 2)}</pre>
+            `;
+        }
+
+        function resetAll() {
+            if(confirm('XÓA TẤT CẢ DỮ LIỆU? Hành động này không thể hoàn tác!')) {
+                localStorage.clear();
+                alert('Đã xóa toàn bộ dữ liệu!');
+                location.reload();
+            }
+        }
+
+        // Auto check on load
+        window.onload = function() {
+            checkCitizens();
+            checkRequests();
+        }
+    </script>
+</body>
+</html>

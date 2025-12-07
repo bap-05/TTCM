@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đồng Bộ Dữ Liệu</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; }
+        button { padding: 15px 30px; margin: 10px; font-size: 16px; cursor: pointer; border: none; border-radius: 5px; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 5px; }
+        .success { background: #d1fae5; color: #059669; }
+        .error { background: #fee2e2; color: #dc2626; }
+        pre { background: #f8f9fa; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Đồng Bộ Dữ Liệu Hệ Thống</h1>
+        
+        <p>Công cụ này sẽ đồng bộ tất cả dữ liệu trong hệ thống để đảm bảo nhất quán.</p>
+        
+        <button class="btn-primary" onclick="syncAll()">Đồng Bộ Tất Cả Dữ Liệu</button>
+        <button class="btn-success" onclick="checkData()">Kiểm Tra Dữ Liệu</button>
+        <button class="btn-danger" onclick="resetData()">Reset Về Mặc Định</button>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function getStorageData(key) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function setStorageData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        function syncAll() {
+            const result = document.getElementById('result');
+            result.innerHTML = '<p>Đang đồng bộ...</p>';
+            
+            // Dữ liệu chuẩn
+            const standardCitizens = [
+                {
+                    maNK: "NK001",
+                    hoTen: "Nguyễn Văn An",
+                    ngaySinh: "1980-05-15",
+                    gioiTinh: "Nam",
+                    cccd: "034080001234",
+                    queQuan: "Thái Bình",
+                    ngheNghiep: "Kỹ sư",
+                    sdt: "0912345678",
+                    maHo: "HG001",
+                    quanHe: "Chủ hộ",
+                    tinhTrang: "Thường trú"
+                },
+                {
+                    maNK: "NK002",
+                    hoTen: "Trần Thị Bích",
+                    ngaySinh: "1982-10-20",
+                    gioiTinh: "Nữ",
+                    cccd: "034182005678",
+                    queQuan: "Nam Định",
+                    ngheNghiep: "Giáo viên",
+                    sdt: "0923456789",
+                    maHo: "HG001",
+                    quanHe: "Vợ",
+                    tinhTrang: "Thường trú"
+                },
+                {
+                    maNK: "NK003",
+                    hoTen: "Trần Thị C",
+                    ngaySinh: "1990-03-10",
+                    gioiTinh: "Nữ",
+                    cccd: "034099001234",
+                    queQuan: "Đà Nẵng",
+                    ngheNghiep: "Kinh doanh",
+                    sdt: "0987654321",
+                    maHo: "HG002",
+                    quanHe: "Chủ hộ",
+                    tinhTrang: "Thường trú"
+                },
+                {
+                    maNK: "NK004",
+                    hoTen: "Hoàng Văn D",
+                    ngaySinh: "1988-07-25",
+                    gioiTinh: "Nam",
+                    cccd: "038088005678",
+                    queQuan: "Quảng Nam",
+                    ngheNghiep: "Nông dân",
+                    sdt: "0934567890",
+                    maHo: "HG003",
+                    quanHe: "Chủ hộ",
+                    tinhTrang: "Thường trú"
+                }
+            ];
+
+            const standardAccounts = [
+                { maTK: "TK001", user: "truongthon01", ten: "Nguyễn Văn A", maNK: null, role: "Trưởng Thôn", status: "Active" },
+                { maTK: "TK002", user: "congan01", ten: "Lê Văn B", maNK: null, role: "Công An Xã", status: "Active" },
+                { maTK: "TK003", user: "034099001234", ten: "Trần Thị C", maNK: "NK003", role: "Người Dân", status: "Active" },
+                { maTK: "TK004", user: "038088005678", ten: "Hoàng Văn D", maNK: "NK004", role: "Người Dân", status: "Active" }
+            ];
+
+            // Lưu dữ liệu
+            setStorageData('citizens', standardCitizens);
+            setStorageData('accounts', standardAccounts);
+
+            result.innerHTML = `
+                <div class="result success">
+                    <h3>✅ Đồng Bộ Thành Công!</h3>
+                    <p><strong>Citizens:</strong> ${standardCitizens.length} bản ghi</p>
+                    <p><strong>Accounts:</strong> ${standardAccounts.length} bản ghi</p>
+                    <p><strong>Citizen với CCCD 034099001234:</strong></p>
+                    <pre>${JSON.stringify(standardCitizens.find(c => c.cccd === '034099001234'), null, 2)}</pre>
+                    <p style="margin-top: 15px;">Bạn có thể reload các trang khác để thấy dữ liệu mới.</p>
+                </div>
+            `;
+        }
+
+        function checkData() {
+            const citizens = getStorageData('citizens');
+            const accounts = getStorageData('accounts');
+            const requests = getStorageData('editRequests');
+            
+            const citizen034 = citizens.find(c => c.cccd === '034099001234');
+            const account034 = accounts.find(a => a.user === '034099001234');
+            
+            const result = document.getElementById('result');
+            result.innerHTML = `
+                <div class="result ${citizen034 ? 'success' : 'error'}">
+                    <h3>📊 Trạng Thái Dữ Liệu</h3>
+                    <p><strong>Citizens:</strong> ${citizens.length} bản ghi</p>
+                    <p><strong>Accounts:</strong> ${accounts.length} bản ghi</p>
+                    <p><strong>Edit Requests:</strong> ${requests.length} yêu cầu</p>
+                    
+                    <hr style="margin: 20px 0;">
+                    
+                    <h4>Citizen CCCD 034099001234:</h4>
+                    ${citizen034 ? `<pre>${JSON.stringify(citizen034, null, 2)}</pre>` : '<p class="error">❌ Không tìm thấy!</p>'}
+                    
+                    <h4>Account user 034099001234:</h4>
+                    ${account034 ? `<pre>${JSON.stringify(account034, null, 2)}</pre>` : '<p class="error">❌ Không tìm thấy!</p>'}
+                    
+                    <h4>Tất cả CCCD trong hệ thống:</h4>
+                    <pre>${JSON.stringify(citizens.map(c => c.cccd), null, 2)}</pre>
+                </div>
+            `;
+        }
+
+        function resetData() {
+            if(confirm('XÓA TẤT CẢ DỮ LIỆU và khởi tạo lại? Hành động này không thể hoàn tác!')) {
+                localStorage.clear();
+                syncAll();
+                alert('Đã reset và đồng bộ lại dữ liệu!');
+            }
+        }
+
+        // Auto check on load
+        window.onload = checkData;
+    </script>
+</body>
+</html>

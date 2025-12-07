@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duyệt Yêu Cầu Chỉnh Sửa</title>
+    
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        .status-badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .status-pending { background-color: #fff3cd; color: #856404; }
+        .status-approved { background-color: #d1fae5; color: #059669; }
+        .status-rejected { background-color: #fee2e2; color: #dc2626; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-building-columns"></i> &nbsp; QUẢN LÝ DÂN CƯ
+        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="ho_gia_dinh.html" class="menu-link">
+                    <i class="fa-solid fa-house"></i> <span>Hộ Gia Đình</span>
+                </a>
+            </li>
+            <li>
+                <a href="nhan_khau.html" class="menu-link">
+                    <i class="fa-solid fa-users"></i> <span>Nhân Khẩu</span>
+                </a>
+            </li>
+            <li>
+                <a href="index.html" class="menu-link">
+                    <i class="fa-solid fa-user-plus"></i> <span>Cấp Tài Khoản</span>
+                </a>
+            </li>
+            <li>
+                <a href="duyet_yeu_cau.html" class="menu-link active">
+                    <i class="fa-solid fa-clipboard-check"></i> <span>Duyệt Yêu Cầu</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="user-panel">
+            <div class="user-avatar">T</div>
+            <div style="font-size: 13px;">
+                <div style="font-weight: bold;">Trưởng Thôn</div>
+                <div style="color: #bbb;">Online</div>
+            </div>
+            <a href="#" style="margin-left: auto; color: #e74c3c;" title="Đăng xuất">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="container-fluid">
+            
+            <div class="page-header">
+                <div>
+                    <h2>Duyệt Yêu Cầu Chỉnh Sửa Thông Tin</h2>
+                    <p style="color: #666;">Xét duyệt các yêu cầu thay đổi thông tin từ người dân</p>
+                </div>
+            </div>
+
+            <div class="table-controls">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Tìm theo Họ tên hoặc CCCD..." onkeyup="searchRequest()">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mã YC</th>
+                            <th>Họ Tên</th>
+                            <th>CCCD</th>
+                            <th>Ngày Gửi</th>
+                            <th>Trạng Thái</th>
+                            <th style="text-align: right;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requestTableBody"></tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="detailModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="page-header" style="border-bottom: none; margin-bottom: 0;">
+                <h3 style="color: #3498db;">Chi Tiết Yêu Cầu</h3>
+                <span class="close-modal" onclick="closeDetailModal()" style="font-size: 28px;">&times;</span>
+            </div>
+            
+            <div id="detailContent" style="padding: 20px;"></div>
+
+            <div class="modal-footer" id="approvalActions">
+                <button type="button" class="btn btn-cancel" onclick="rejectRequest()">
+                    <i class="fa-solid fa-xmark"></i> Từ Chối
+                </button>
+                <button type="button" class="btn btn-submit" onclick="approveRequest()">
+                    <i class="fa-solid fa-check"></i> Phê Duyệt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/duyet_yeu_cau.js"></script>
+</body>
+</html>
